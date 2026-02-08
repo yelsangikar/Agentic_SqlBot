@@ -12,6 +12,8 @@ from dotenv import load_dotenv
 # Load environment variables from .env
 load_dotenv()
 
+import datetime
+
 # Set up OpenAI client
 client = AsyncOpenAI()
 
@@ -29,6 +31,27 @@ class SQLAgentMCP:
             env=os.environ.copy()
         )
         self.model = "gpt-4o-mini"
+        self.log_file = "observations.jsonl"
+
+    def _calculate_cost(self, prompt_tokens: int, completion_tokens: int) -> float:
+        """
+        Calculate cost for gpt-4o-mini.
+        Input: $0.15 / 1M tokens
+        Output: $0.60 / 1M tokens
+        """
+        input_cost = (prompt_tokens / 1_000_000) * 0.15
+        output_cost = (completion_tokens / 1_000_000) * 0.60
+        return input_cost + output_cost
+
+    def _log_observation(self, question: str, answer: str, metrics: Dict[str, Any]):
+        entry = {
+            "timestamp": datetime.datetime.now().isoformat(),
+            "question": question,
+            "answer": answer,
+            "metrics": metrics
+        }
+        with open(self.log_file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
 
     def _extract_chart_markdown(self, tool_output: str) -> str | None:
         if not tool_output:
@@ -130,10 +153,36 @@ class SQLAgentMCP:
             response += "\n\n" + "\n\n".join(generated_charts)
         return response
 
-    async def run_query(self, user_question: str):
+    async def run_query(self, user_question: str) -> Dict[str, Any]:
+        start_time = datetime.datetime.now()
+        prompt_tokens = 0
+        completion_tokens = 0
+
         question_lower = user_question.lower()
         if "dashboard" in question_lower and ("sales" in question_lower or "revenue" in question_lower):
-            return await self.run_sales_dashboard()
+            # Dashboard logic (simplified for now, assumes fixed cost/tokens or minimal tracking)
+            # For accurate tracking, we'd need to track tokens in run_sales_dashboard too.
+            # Here we just track latency.
+            answer = await self.run_sales_dashboard()
+            end_time = datetime.datetime.now()
+            latency = (end_time - start_time).total_seconds()
+            
+            # Estimate tokens for dashboard (placeholders)
+            # A real implementation would track every call within run_sales_dashboard
+            prompt_tokens = 500  
+            completion_tokens = 1000
+            cost = self._calculate_cost(prompt_tokens, completion_tokens)
+
+            metrics = {
+                "latency_seconds": latency,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": prompt_tokens + completion_tokens,
+                "total_cost": cost
+            }
+
+            self._log_observation(user_question, answer, metrics)
+            return {"answer": answer, "metrics": metrics}
 
         async with stdio_client(self.server_params) as (read, write):
             async with ClientSession(read, write) as session:
@@ -194,6 +243,10 @@ class SQLAgentMCP:
                         tool_choice="auto"
                     )
                     
+                    if response.usage:
+                        prompt_tokens += response.usage.prompt_tokens
+                        completion_tokens += response.usage.completion_tokens
+                    
                     assistant_message = response.choices[0].message
                     messages.append(assistant_message)
 
@@ -206,7 +259,7 @@ class SQLAgentMCP:
                                 if chart_markdown not in final_response:
                                     final_response += "\n\n" + chart_markdown
 
-                        return final_response
+                        return self._finalize_response(user_question, final_response, generated_charts, start_time, prompt_tokens, completion_tokens)
 
                     # Execute tool calls
                     for tool_call in assistant_message.tool_calls:
@@ -242,7 +295,29 @@ class SQLAgentMCP:
                 final_response = "Error: Maximum iteration limit reached."
                 for chart_markdown in generated_charts:
                     final_response += "\n\n" + chart_markdown
-                return final_response
+                
+                return self._finalize_response(user_question, final_response, generated_charts, start_time, prompt_tokens, completion_tokens)
+
+    def _finalize_response(self, question: str, answer: str, charts: List[str], start_time: datetime.datetime, prompt_tokens: int, completion_tokens: int) -> Dict[str, Any]:
+        # Ensure charts are in the answer
+        for chart in charts:
+             if chart not in answer:
+                 answer += "\n\n" + chart
+        
+        end_time = datetime.datetime.now()
+        latency = (end_time - start_time).total_seconds()
+        cost = self._calculate_cost(prompt_tokens, completion_tokens)
+        
+        metrics = {
+            "latency_seconds": latency,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": prompt_tokens + completion_tokens,
+            "total_cost": cost
+        }
+        
+        self._log_observation(question, answer, metrics)
+        return {"answer": answer, "metrics": metrics}
 
 async def main():
     agent = SQLAgentMCP("chinook.db")
@@ -256,8 +331,9 @@ async def main():
     
     for q in questions:
         print("\n" + "="*50)
-        answer = await agent.run_query(q)
-        print(f"\nFinal Answer: {answer}")
+        result = await agent.run_query(q)
+        print(f"\nFinal Answer: {result['answer']}")
+        print(f"Metrics: {result['metrics']}")
 
 if __name__ == "__main__":
     import sys

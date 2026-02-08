@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from typing import Dict, Any, Optional
 from src.agent_client import SQLAgentMCP
 import os
 import logging
@@ -42,6 +43,7 @@ class QueryRequest(BaseModel):
 class QueryResponse(BaseModel):
     question: str
     answer: str
+    metrics: Optional[Dict[str, Any]] = None
 
 @app.post("/query", response_model=QueryResponse)
 async def process_query(request: QueryRequest):
@@ -53,8 +55,12 @@ async def process_query(request: QueryRequest):
     
     try:
         agent_instance = get_agent()
-        answer = await agent_instance.run_query(request.question)
-        return QueryResponse(question=request.question, answer=answer)
+        result = await agent_instance.run_query(request.question)
+        return QueryResponse(
+            question=request.question, 
+            answer=result["answer"],
+            metrics=result["metrics"]
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

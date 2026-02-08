@@ -1,0 +1,85 @@
+/* Metrics Styling (Existing) */
+.message-metrics {
+    margin-top: 12px;
+    border-top: 1px solid var(--glass-border);
+    padding-top: 8px;
+}
+
+.metrics-toggle {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    width: fit-content;
+}
+
+.metrics-toggle:hover {
+    color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent-primary);
+}
+
+.metrics-toggle.active {
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.metrics-details {
+    margin-top: 8px;
+    display: flex;
+    gap: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 8px 12px;
+    border-radius: 8px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.metric-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.metric-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+}
+
+.metric-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+/* Dashboard Specific Styles (Tailwind Conflict Resolution and Custom Scrollbar) */
+#dashboard-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+#dashboard-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+#dashboard-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+#dashboard-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.glass-effect {
+    background: rgba(22, 16, 34, 0.95);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(89, 13, 242, 0.2);
+}
