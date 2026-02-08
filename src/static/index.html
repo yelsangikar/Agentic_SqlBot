@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-SQL AI Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">⚡</span>
+                    <span class="logo-text">SQL Agent</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3>Recent Searches</h3>
+                    <ul id="recent-searches">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>Database Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Tables</span>
+                            <span class="stat-value" id="stat-tables">11</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Mode</span>
+                            <span class="stat-value badge success">Read-only</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>v1.0.0 • Powered by MCP</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Text-to-SQL Explorer</h1>
+                <div class="header-actions">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Agent Online</span>
+                </div>
+            </header>
+
+            <div class="chat-container" id="chat-container">
+                <div class="welcome-message">
+                    <div class="welcome-icon">🚀</div>
+                    <h2>How can I help you explore your data today?</h2>
+                    <p>Try asking: "Who are the top 5 customers by revenue?" or "List all tracks in the Rock genre."</p>
+                </div>
+                <!-- Messages will appear here -->
+            </div>
+
+            <div class="input-area">
+                <div class="reasoning-tracker" id="reasoning-tracker">
+                    <div class="step" id="step-analyzing">
+                        <span class="step-icon">🔍</span>
+                        <span class="step-label">Analyzing</span>
+                    </div>
+                    <div class="step" id="step-connecting">
+                        <span class="step-icon">🔗</span>
+                        <span class="step-label">Connecting</span>
+                    </div>
+                    <div class="step" id="step-executing">
+                        <span class="step-icon">⚡</span>
+                        <span class="step-label">Executing</span>
+                    </div>
+                    <div class="step" id="step-formatting">
+                        <span class="step-icon">📋</span>
+                        <span class="step-label">Formatting</span>
+                    </div>
+                </div>
+                
+                <form class="input-form" id="query-form">
+                    <input type="text" id="query-input" placeholder="Ask a question about your database..." autocomplete="off">
+                    <button type="submit" class="send-button">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                            <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals / Templates -->
+    <template id="message-template">
+        <div class="message">
+            <div class="message-bubble"></div>
+        </div>
+    </template>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
